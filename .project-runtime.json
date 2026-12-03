@@ -1,0 +1,52 @@
+{
+  "project_shape": "frontend",
+  "language": "JavaScript ES modules",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "run_command": "npm start",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "plates",
+      "command": "npm run demo -- plates"
+    },
+    {
+      "workflow_id": "luma",
+      "command": "npm run demo -- luma"
+    },
+    {
+      "workflow_id": "texture",
+      "command": "npm run demo -- texture"
+    },
+    {
+      "workflow_id": "red",
+      "command": "npm run demo -- red"
+    },
+    {
+      "workflow_id": "blue",
+      "command": "npm run demo -- blue"
+    },
+    {
+      "workflow_id": "noConsensus",
+      "command": "npm run demo -- noConsensus"
+    },
+    {
+      "workflow_id": "subpixel",
+      "command": "npm run demo -- subpixel"
+    },
+    {
+      "workflow_id": "crop",
+      "command": "npm run demo -- crop"
+    },
+    {
+      "workflow_id": "transparency",
+      "command": "npm run demo -- transparency"
+    },
+    {
+      "workflow_id": "report",
+      "command": "npm run demo -- report"
+    }
+  ]
+}

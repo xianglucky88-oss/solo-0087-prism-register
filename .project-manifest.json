@@ -1,0 +1,322 @@
+{
+  "name": "solo-0087-prism-register",
+  "project_shape": "frontend",
+  "workflows": [
+    {
+      "id": "plates",
+      "name": "三片导入",
+      "entry": "ui/app.js",
+      "steps": [
+        "选择三张对应颜色的灰片",
+        "尺寸一致才进入预览"
+      ],
+      "success": "尺寸一致才进入预览",
+      "failure": "拒绝尺寸不一致的组合",
+      "verification": "npm run demo -- plates",
+      "module_ids": [
+        "gray-file",
+        "plate",
+        "import-plates",
+        "plate-previews"
+      ]
+    },
+    {
+      "id": "luma",
+      "name": "灰值读取",
+      "entry": "ui/app.js",
+      "steps": [
+        "导入无透明区域的灰片",
+        "从图像读取对应灰值"
+      ],
+      "success": "从图像读取对应灰值",
+      "failure": "拒绝包含透明像素的素材",
+      "verification": "npm run demo -- luma",
+      "module_ids": [
+        "gray-file",
+        "luma",
+        "plate",
+        "import-plates"
+      ]
+    },
+    {
+      "id": "texture",
+      "name": "校准块信息量",
+      "entry": "ui/app.js",
+      "steps": [
+        "对平坦校准块尝试自动配准",
+        "常量块无法得到标准化纹理"
+      ],
+      "success": "常量块无法得到标准化纹理",
+      "failure": "平坦块不参与位移共识",
+      "verification": "npm run demo -- texture",
+      "module_ids": [
+        "patch-read",
+        "normalize",
+        "patch-match",
+        "patch-grid"
+      ]
+    },
+    {
+      "id": "red",
+      "name": "红片自动平移",
+      "entry": "ui/app.js",
+      "steps": [
+        "对内置样例运行自动配准",
+        "找出红片约四右三上的采样偏移"
+      ],
+      "success": "找出红片约四右三上的采样偏移",
+      "failure": "不一致的局部块不成为有效支持",
+      "verification": "npm run demo -- red",
+      "module_ids": [
+        "register",
+        "patch-match",
+        "subpixel",
+        "consensus"
+      ]
+    },
+    {
+      "id": "blue",
+      "name": "蓝片自动平移",
+      "entry": "ui/app.js",
+      "steps": [
+        "在块证据里检查与红片不同的位移",
+        "找出蓝片约三左二下的偏移"
+      ],
+      "success": "找出蓝片约三左二下的偏移",
+      "failure": "通道的估计相互独立",
+      "verification": "npm run demo -- blue",
+      "module_ids": [
+        "register",
+        "patch-grid",
+        "patch-match",
+        "consensus"
+      ]
+    },
+    {
+      "id": "noConsensus",
+      "name": "缺少有效块",
+      "entry": "ui/app.js",
+      "steps": [
+        "用平灰样片执行自动配准",
+        "缺少支持的通道保持无估计"
+      ],
+      "success": "缺少支持的通道保持无估计",
+      "failure": "不把平灰类比成有效配准",
+      "verification": "npm run demo -- noConsensus",
+      "module_ids": [
+        "normalize",
+        "patch-match",
+        "consensus",
+        "patch-table"
+      ]
+    },
+    {
+      "id": "subpixel",
+      "name": "分数坐标读取",
+      "entry": "ui/app.js",
+      "steps": [
+        "填入半像素位移并应用",
+        "从相邻灰值重建分数坐标"
+      ],
+      "success": "从相邻灰值重建分数坐标",
+      "failure": "边界外的协同像素无法生成",
+      "verification": "npm run demo -- subpixel",
+      "module_ids": [
+        "offsets",
+        "sample-density",
+        "color-point",
+        "compose"
+      ]
+    },
+    {
+      "id": "crop",
+      "name": "裁到共同画幅",
+      "entry": "ui/app.js",
+      "steps": [
+        "应用位移并选择裁切",
+        "内置样例按整数参考位移得到 121×95 的有效幅面"
+      ],
+      "success": "内置样例按整数参考位移得到 121×95 的有效幅面",
+      "failure": "裁切输出不含无效边",
+      "verification": "npm run demo -- crop",
+      "module_ids": [
+        "offsets",
+        "common-area",
+        "color-point",
+        "compose"
+      ]
+    },
+    {
+      "id": "transparency",
+      "name": "保留原始画幅",
+      "entry": "ui/app.js",
+      "steps": [
+        "取消裁切后导出",
+        "画布尺寸保持且无效区透明"
+      ],
+      "success": "画布尺寸保持且无效区透明",
+      "failure": "缺任一通道时保留空像素",
+      "verification": "npm run demo -- transparency",
+      "module_ids": [
+        "common-area",
+        "color-point",
+        "compose",
+        "exports"
+      ]
+    },
+    {
+      "id": "report",
+      "name": "分析与参数导出",
+      "entry": "ui/app.js",
+      "steps": [
+        "运行配准或输入手工偏移后导出",
+        "报告记录块证据、应用位移与幅面"
+      ],
+      "success": "报告记录块证据、应用位移与幅面",
+      "failure": "无效手工偏移被拒绝",
+      "verification": "npm run demo -- report",
+      "module_ids": [
+        "offsets",
+        "register",
+        "report",
+        "exports"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "color-point",
+      "path": "domain/color-point.js"
+    },
+    {
+      "id": "common-area",
+      "path": "domain/common-area.js"
+    },
+    {
+      "id": "compose",
+      "path": "domain/compose.js"
+    },
+    {
+      "id": "consensus",
+      "path": "domain/consensus.js"
+    },
+    {
+      "id": "correlation",
+      "path": "domain/correlation.js"
+    },
+    {
+      "id": "density",
+      "path": "domain/density.js"
+    },
+    {
+      "id": "luma",
+      "path": "domain/luma.js"
+    },
+    {
+      "id": "normalize",
+      "path": "domain/normalize.js"
+    },
+    {
+      "id": "offsets",
+      "path": "domain/offsets.js"
+    },
+    {
+      "id": "patch-grid",
+      "path": "domain/patch-grid.js"
+    },
+    {
+      "id": "patch-match",
+      "path": "domain/patch-match.js"
+    },
+    {
+      "id": "patch-read",
+      "path": "domain/patch-read.js"
+    },
+    {
+      "id": "plate",
+      "path": "domain/plate.js"
+    },
+    {
+      "id": "preview-plate",
+      "path": "domain/preview-plate.js"
+    },
+    {
+      "id": "register",
+      "path": "domain/register.js"
+    },
+    {
+      "id": "report",
+      "path": "domain/report.js"
+    },
+    {
+      "id": "sample-density",
+      "path": "domain/sample-density.js"
+    },
+    {
+      "id": "subpixel",
+      "path": "domain/subpixel.js"
+    },
+    {
+      "id": "target",
+      "path": "domain/target.js"
+    },
+    {
+      "id": "app",
+      "path": "ui/app.js"
+    },
+    {
+      "id": "dom",
+      "path": "ui/dom.js"
+    },
+    {
+      "id": "download",
+      "path": "ui/download.js"
+    },
+    {
+      "id": "exports",
+      "path": "ui/exports.js"
+    },
+    {
+      "id": "gray-file",
+      "path": "ui/gray-file.js"
+    },
+    {
+      "id": "import-plates",
+      "path": "ui/import-plates.js"
+    },
+    {
+      "id": "manual-controls",
+      "path": "ui/manual-controls.js"
+    },
+    {
+      "id": "notice",
+      "path": "ui/notice.js"
+    },
+    {
+      "id": "paint",
+      "path": "ui/paint.js"
+    },
+    {
+      "id": "patch-table",
+      "path": "ui/patch-table.js"
+    },
+    {
+      "id": "plate-previews",
+      "path": "ui/plate-previews.js"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "三片导入",
+      "灰值读取",
+      "校准块信息量",
+      "红片自动平移",
+      "蓝片自动平移",
+      "缺少有效块",
+      "分数坐标读取",
+      "裁到共同画幅",
+      "保留原始画幅",
+      "分析与参数导出"
+    ]
+  }
+}
