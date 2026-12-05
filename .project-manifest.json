@@ -181,6 +181,100 @@
         "report",
         "exports"
       ]
+    },
+    {
+      "id": "halftoneTrap",
+      "name": "周期网点角陷阱",
+      "entry": "ui/app.js",
+      "steps": [
+        "载入大面周期网点加角落加密块的样例",
+        "周期块保留整格候选，由两个以上分开的标志区域锚定真实平移"
+      ],
+      "success": "红片约四右三上、蓝片约三左二下自动应用，一格别名仅作候选并被排除",
+      "failure": "角落网点数量不能把全片错移一格；同角多块只归一个区域",
+      "verification": "npm run demo -- halftoneTrap",
+      "module_ids": [
+        "halftone-target",
+        "patch-layout",
+        "period",
+        "patch-evidence",
+        "regions",
+        "global-register",
+        "point-check"
+      ]
+    },
+    {
+      "id": "allDots",
+      "name": "全片周期重复",
+      "entry": "ui/app.js",
+      "steps": [
+        "载入全画面同一套周期网点的样例",
+        "所有区域均无分辨力时报告晶格候选与来源"
+      ],
+      "success": "两通道转人工并列出全部仍说得通的位移及来源，候选可人工确认后合成",
+      "failure": "所有区域重复时不得自动套用位移",
+      "verification": "npm run demo -- allDots",
+      "module_ids": [
+        "halftone-target",
+        "patch-layout",
+        "global-register",
+        "decision-panel"
+      ]
+    },
+    {
+      "id": "edgeDots",
+      "name": "窗边残网证据不足",
+      "entry": "ui/app.js",
+      "steps": [
+        "载入只有片窗上沿裁切残网的样例",
+        "贴边块标记为边缘证据，不充当决定性区域"
+      ],
+      "success": "判定边缘证据不足并转人工，候选只来自贴边残网块",
+      "failure": "窗边可见部分证据不足时不得自动合成",
+      "verification": "npm run demo -- edgeDots",
+      "module_ids": [
+        "halftone-target",
+        "patch-layout",
+        "regions",
+        "global-register"
+      ]
+    },
+    {
+      "id": "pointCheck",
+      "name": "校准块点查分辨力",
+      "entry": "ui/patch-inspector.js",
+      "steps": [
+        "点击证据表行或绿片标记点查一个块",
+        "查看相关峰图、周期、等价位移与排除关系"
+      ],
+      "success": "周期块显示多解无分辨力，标志块显示唯一峰并排除其他位移",
+      "failure": "点查必须明确区分排除其他位移与对多个位移无分辨力",
+      "verification": "npm run demo -- pointCheck",
+      "module_ids": [
+        "point-check",
+        "patch-evidence",
+        "period",
+        "patch-inspector",
+        "markers",
+        "patch-table"
+      ]
+    },
+    {
+      "id": "classicEvidence",
+      "name": "新管线经典样例回归",
+      "entry": "domain/global-register.js",
+      "steps": [
+        "用周期感知管线运行原有内置样例",
+        "核对红蓝估计与分区门槛"
+      ],
+      "success": "红片约四右三上、蓝片约三左二下，三个分开决定性区域",
+      "failure": "新管线不得破坏既有十项演示结论",
+      "verification": "npm run demo -- classicEvidence",
+      "module_ids": [
+        "global-register",
+        "patch-layout",
+        "register"
+      ]
     }
   ],
   "modules": [
@@ -303,9 +397,49 @@
     {
       "id": "plate-previews",
       "path": "ui/plate-previews.js"
+    },
+    {
+      "id": "period",
+      "path": "domain/period.js"
+    },
+    {
+      "id": "patch-evidence",
+      "path": "domain/patch-evidence.js"
+    },
+    {
+      "id": "regions",
+      "path": "domain/regions.js"
+    },
+    {
+      "id": "patch-layout",
+      "path": "domain/patch-layout.js"
+    },
+    {
+      "id": "halftone-target",
+      "path": "domain/halftone-target.js"
+    },
+    {
+      "id": "global-register",
+      "path": "domain/global-register.js"
+    },
+    {
+      "id": "point-check",
+      "path": "domain/point-check.js"
+    },
+    {
+      "id": "decision-panel",
+      "path": "ui/decision-panel.js"
+    },
+    {
+      "id": "patch-inspector",
+      "path": "ui/patch-inspector.js"
+    },
+    {
+      "id": "markers",
+      "path": "ui/markers.js"
     }
   ],
-  "complexity": {
+    "complexity": {
     "mechanisms": [
       "三片导入",
       "灰值读取",
@@ -316,7 +450,12 @@
       "分数坐标读取",
       "裁到共同画幅",
       "保留原始画幅",
-      "分析与参数导出"
+      "分析与参数导出",
+      "周期网点多峰与整格候选",
+      "区域归并与双区域自动门槛",
+      "周期候选相容性与排除证据",
+      "全重复/窗边残网人工确认",
+      "校准块点查分辨力"
     ]
   }
 }

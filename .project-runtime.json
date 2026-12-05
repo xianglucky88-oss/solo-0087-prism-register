@@ -47,6 +47,26 @@
     {
       "workflow_id": "report",
       "command": "npm run demo -- report"
+    },
+    {
+      "workflow_id": "classicEvidence",
+      "command": "npm run demo -- classicEvidence"
+    },
+    {
+      "workflow_id": "halftoneTrap",
+      "command": "npm run demo -- halftoneTrap"
+    },
+    {
+      "workflow_id": "allDots",
+      "command": "npm run demo -- allDots"
+    },
+    {
+      "workflow_id": "edgeDots",
+      "command": "npm run demo -- edgeDots"
+    },
+    {
+      "workflow_id": "pointCheck",
+      "command": "npm run demo -- pointCheck"
     }
   ]
 }
