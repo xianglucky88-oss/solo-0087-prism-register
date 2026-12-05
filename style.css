@@ -34,5 +34,18 @@ th, td { padding: .4rem; border-bottom: 1px solid var(--line); }
 .bench { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1rem; }
 #preview { background: repeating-conic-gradient(#d6cbd3 0% 25%, #f8f2fa 0% 50%) center/20px 20px; }
 input[type=number] { width: 8ch; }
+.negatives label { color: var(--text); }
+.target-card { border: 1px solid var(--line); border-radius: .5rem; padding: .6rem; margin: .5rem 0; }
+.target-card legend { padding: 0 .35rem; font-weight: 600; }
+.relation-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .35rem 0; }
+.relation-row select { padding: .3rem .45rem; }
+.candidates { margin: .8rem 0; }
+.candidate { border: 1px solid var(--line); border-radius: .5rem; padding: .6rem; margin: .5rem 0; display: grid; gap: .35rem; }
+.candidate.eligible { border-color: var(--accent); }
+.candidate-title { font-weight: 600; }
+.candidate-detail { font-size: .85rem; opacity: .85; }
+.candidate .blocked { font-size: .85rem; opacity: .65; }
+.inspector input { width: 9ch; }
+#trace-output { font-size: .82rem; min-height: 3.2rem; border: 1px dashed var(--line); border-radius: .5rem; padding: .5rem; }
 @media (max-width: 750px) { .bench { grid-template-columns: 1fr; } }
 @media (max-width: 460px) { .negatives { grid-template-columns: 1fr; } }

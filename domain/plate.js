@@ -10,3 +10,13 @@ export function equalPlates(plates) {
   if (['red','blue'].some(name => plates[name].width !== width || plates[name].height !== height)) throw new Error('三张灰片应使用相同像素尺寸。');
   return { width, height };
 }
+
+// 匿名灰片只校验尺寸一致性，不赋予任何红绿蓝角色。
+export function sameSize(scans) {
+  const ids = Object.keys(scans);
+  const first = scans[ids[0]];
+  if (ids.some(id => scans[id].width !== first.width || scans[id].height !== first.height)) {
+    throw new Error('三张灰片应使用相同像素尺寸。');
+  }
+  return { width: first.width, height: first.height };
+}

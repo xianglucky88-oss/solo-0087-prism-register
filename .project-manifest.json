@@ -181,6 +181,77 @@
         "report",
         "exports"
       ]
+    },
+    {
+      "id": "identify",
+      "name": "匿名三片归色",
+      "entry": "ui/app.js",
+      "steps": [
+        "载入三张不带红绿蓝标签的同底片灰片并圈定色靶",
+        "枚举六种三色版排列，各自独立配准并核对靶区色阶"
+      ],
+      "success": "唯一满足全部色阶关系的排列被识别且不预设绿片",
+      "failure": "扫描偏移只取靶区内可共同取样的对应像素",
+      "verification": "npm run demo -- identify",
+      "module_ids": [
+        "pair-register",
+        "target-relation",
+        "identify",
+        "calibration-scene"
+      ]
+    },
+    {
+      "id": "ambiguity",
+      "name": "多解确认",
+      "entry": "ui/app.js",
+      "steps": [
+        "色阶关系不足以区分两个排列时并列展示候选",
+        "操作者显式确认前不生成彩色成品"
+      ],
+      "success": "两个合格组合都留给操作者确认",
+      "failure": "非合格候选无法被确认或着色",
+      "verification": "npm run demo -- ambiguity",
+      "module_ids": [
+        "identify",
+        "target-relation",
+        "candidates",
+        "calibration-scene"
+      ]
+    },
+    {
+      "id": "trace",
+      "name": "任一点回查",
+      "entry": "ui/app.js",
+      "steps": [
+        "对画面坐标回查三个通道实际取样的匿名灰片与坐标",
+        "边缘越界按公共画幅判为无效"
+      ],
+      "success": "回查指回实际使用的三张灰片",
+      "failure": "任一通道越界时整点无效不填充",
+      "verification": "npm run demo -- trace",
+      "module_ids": [
+        "trace-point",
+        "sample-density",
+        "identify"
+      ]
+    },
+    {
+      "id": "provenance",
+      "name": "来源留档",
+      "entry": "ui/app.js",
+      "steps": [
+        "导出含全部候选证据与确认来源的归色记录",
+        "记录每个通道取自哪张匿名灰片及应用位移"
+      ],
+      "success": "成片与记录都能指回实际三张灰片",
+      "failure": "未确认组合时导出按钮保持禁用",
+      "verification": "npm run demo -- provenance",
+      "module_ids": [
+        "report",
+        "identify",
+        "compose",
+        "exports"
+      ]
     }
   ],
   "modules": [
@@ -261,6 +332,26 @@
       "path": "domain/target.js"
     },
     {
+      "id": "pair-register",
+      "path": "domain/pair-register.js"
+    },
+    {
+      "id": "target-relation",
+      "path": "domain/target-relation.js"
+    },
+    {
+      "id": "identify",
+      "path": "domain/identify.js"
+    },
+    {
+      "id": "trace-point",
+      "path": "domain/trace-point.js"
+    },
+    {
+      "id": "calibration-scene",
+      "path": "domain/calibration-scene.js"
+    },
+    {
       "id": "app",
       "path": "ui/app.js"
     },
@@ -303,6 +394,14 @@
     {
       "id": "plate-previews",
       "path": "ui/plate-previews.js"
+    },
+    {
+      "id": "target-editor",
+      "path": "ui/target-editor.js"
+    },
+    {
+      "id": "candidates",
+      "path": "ui/candidates.js"
     }
   ],
   "complexity": {
@@ -316,7 +415,11 @@
       "分数坐标读取",
       "裁到共同画幅",
       "保留原始画幅",
-      "分析与参数导出"
+      "分析与参数导出",
+      "匿名三片归色",
+      "多解确认",
+      "任一点回查",
+      "来源留档"
     ]
   }
 }

@@ -7,7 +7,14 @@ import { normalized } from '../domain/normalize.js';
 import { sample } from '../domain/sample-density.js';
 import { compose } from '../domain/compose.js';
 import { offsets } from '../domain/offsets.js';
-import { alignmentReport } from '../domain/report.js';
+import { alignmentReport, identificationReport } from '../domain/report.js';
+import { targetRegion } from '../domain/target-relation.js';
+import { identify, confirmCandidate } from '../domain/identify.js';
+import { tracePoint } from '../domain/trace-point.js';
+import {
+  anonymousScans, sceneRelations,
+  ambiguousScans, ambiguousRelations,
+} from '../domain/calibration-scene.js';
 
 const plates=example();
 const shift={ red:{dx:4,dy:-3},blue:{dx:-3,dy:2} };
@@ -22,6 +29,60 @@ const cases={
   crop() { const frame=compose(plates,shift,true); assert.deepEqual(frame.common,{x:3,y:3,width:121,height:95}); assert(frame.rgba.every((v,i) => i%4!==3 || v===255)); return frame.common; },
   transparency() { const frame=compose(plates,shift,false); assert.equal(frame.rgba[3],0); assert.equal(frame.rgba[4*(3+3*128)+3],255); return [frame.width,frame.height]; },
   report() { const analysis=register(plates,7), frame=compose(plates,shift,true); assert.throws(() => offsets({dx:25,dy:0},shift.blue,128,100)); const report=alignmentReport(analysis,shift,frame,'manual'); assert.equal(report.channels.red.matches.length,9); return report.frame; },
+  identify() {
+    const bundle = anonymousScans();
+    const scans = { a: bundle.a, b: bundle.b, c: bundle.c };
+    const regions = sceneRelations().map(d => targetRegion(d.x,d.y,d.size,d.relations));
+    const result = identify(scans, regions, 7);
+    assert.equal(result.candidates.length, 6);
+    assert.equal(result.outcome, 'unique');
+    assert.deepEqual(result.eligible[0].assignment, bundle.truth);
+    assert(Math.abs(result.eligible[0].offsets.red.dx - 4) < .3);
+    assert(Math.abs(result.eligible[0].offsets.blue.dx + 3) < .3);
+    return { outcome: result.outcome, assignment: result.eligible[0].assignment };
+  },
+  ambiguity() {
+    const bundle = ambiguousScans();
+    const scans = { a: bundle.a, b: bundle.b, c: bundle.c };
+    const regions = ambiguousRelations().map(d => targetRegion(d.x,d.y,d.size,d.relations));
+    const result = identify(scans, regions, 7);
+    assert.equal(result.outcome, 'ambiguous');
+    assert.equal(result.eligible.length, 2);
+    // 两个候选都满足色阶，不得静默选一张；非合格候选禁止确认。
+    assert.throws(() => confirmCandidate(result, result.candidates.find(c => c.status === 'violated').assignment));
+    const confirmed = confirmCandidate(result, result.eligible[0].assignment);
+    return { outcome: result.outcome, eligible: result.eligible.map(c => c.assignment), confirmed: confirmed.assignment };
+  },
+  trace() {
+    const bundle = anonymousScans();
+    const scans = { a: bundle.a, b: bundle.b, c: bundle.c };
+    const regions = sceneRelations().map(d => targetRegion(d.x,d.y,d.size,d.relations));
+    const result = identify(scans, regions, 7);
+    const confirmed = confirmCandidate(result, result.eligible[0].assignment);
+    const point = tracePoint(confirmed, confirmed.offsets, 40, 40);
+    assert.equal(point.valid, true);
+    assert.equal(point.channels.red.scan, bundle.truth.red);
+    assert.equal(point.channels.green.scan, bundle.truth.green);
+    assert.equal(point.channels.blue.scan, bundle.truth.blue);
+    // 边缘越界按公共画幅处理：任一片取越界即整点无效。
+    const edge = tracePoint(confirmed, confirmed.offsets, 0, 0);
+    assert.equal(edge.valid, false);
+    return { valid: point.valid, sources: { red: point.channels.red.scan, green: point.channels.green.scan, blue: point.channels.blue.scan }, edgeValid: edge.valid };
+  },
+  provenance() {
+    const bundle = anonymousScans();
+    const scans = { a: bundle.a, b: bundle.b, c: bundle.c };
+    const regions = sceneRelations().map(d => targetRegion(d.x,d.y,d.size,d.relations));
+    const result = identify(scans, regions, 7);
+    const confirmed = confirmCandidate(result, result.eligible[0].assignment);
+    const frame = compose(confirmed.plates, confirmed.offsets, true);
+    const report = identificationReport(result, confirmed, frame, 'auto');
+    assert.equal(report.kind, 'anonymous-identification');
+    assert.equal(report.candidates.length, 6);
+    assert.deepEqual(report.confirmed.assignment, bundle.truth);
+    assert.equal(report.confirmed.sources.find(s => s.role === 'green').scan, bundle.truth.green);
+    return { candidates: report.candidates.length, confirmed: report.confirmed.assignment, frame: report.confirmed.frame };
+  },
 };
 const id = process.argv[2];
 if (id && !(id in cases)) throw new Error('未知演示场景。');

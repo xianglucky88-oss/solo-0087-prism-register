@@ -47,6 +47,22 @@
     {
       "workflow_id": "report",
       "command": "npm run demo -- report"
+    },
+    {
+      "workflow_id": "identify",
+      "command": "npm run demo -- identify"
+    },
+    {
+      "workflow_id": "ambiguity",
+      "command": "npm run demo -- ambiguity"
+    },
+    {
+      "workflow_id": "trace",
+      "command": "npm run demo -- trace"
+    },
+    {
+      "workflow_id": "provenance",
+      "command": "npm run demo -- provenance"
     }
   ]
 }
