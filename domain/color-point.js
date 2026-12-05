@@ -1,6 +1,13 @@
-import { sample } from './sample-density.js';
+import { sampleRoi } from './sample-roi.js';
+import { insideRoi } from './roi.js';
 import { pixel } from './density.js';
 
-export function colorAt(plates, offsets, x, y) {
-  return [sample(plates.red,x+offsets.red.dx,y+offsets.red.dy),pixel(plates.green,x,y),sample(plates.blue,x+offsets.blue.dx,y+offsets.blue.dy)];
+// 每个通道只在自己的有效区内取样；任一通道缺失，该彩色像素即为空。
+export function colorAt(plates, rois, offsets, x, y) {
+  if (!insideRoi(rois.green, x, y)) return [null, null, null];
+  return [
+    sampleRoi(plates.red, rois.red, x + offsets.red.dx, y + offsets.red.dy),
+    pixel(plates.green, x, y),
+    sampleRoi(plates.blue, rois.blue, x + offsets.blue.dx, y + offsets.blue.dy),
+  ];
 }

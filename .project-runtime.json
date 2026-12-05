@@ -47,6 +47,22 @@
     {
       "workflow_id": "report",
       "command": "npm run demo -- report"
+    },
+    {
+      "workflow_id": "framed",
+      "command": "npm run demo -- framed"
+    },
+    {
+      "workflow_id": "occluded",
+      "command": "npm run demo -- occluded"
+    },
+    {
+      "workflow_id": "roiBlank",
+      "command": "npm run demo -- roiBlank"
+    },
+    {
+      "workflow_id": "roiCompose",
+      "command": "npm run demo -- roiCompose"
     }
   ]
 }

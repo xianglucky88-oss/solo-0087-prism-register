@@ -13,5 +13,27 @@ function scan(dx,dy,gain,bias) {
 }
 
 export function example() {
-  return { red: scan(4,-3,1.11,.045), green: scan(0,0,1,0), blue: scan(-3,2,.86,.07) };
+  return { red: scan(4, -3, 1.11, .045), green: scan(0, 0, 1, 0), blue: scan(-3, 2, .86, .07) };
+}
+
+// 模拟真实扫描：图像内容仍按通道位移，但黑框和齿孔画在每片自己的扫描坐标里，
+// 各片宽窄不一，不随内容平移。若不圈出有效区，这些高对比黑边会主导相关峰。
+function framedScan(dx, dy, gain, bias, frame, holeWidth, seed) {
+  const width = 128, height = 100;
+  const values = Float32Array.from({ length: width * height }, (_, i) => {
+    const x = i % width, y = Math.floor(i / width);
+    const luma = Math.max(0, Math.min(1, target(x - dx, y - dy) * gain + bias));
+    const inHole = x < holeWidth && ((y + seed) % 14 < 7);
+    const inFrame = x < frame || y < frame || x >= width - frame || y >= height - frame;
+    return inFrame || inHole ? 0.012 : luma;
+  });
+  return plate(width, height, values);
+}
+
+export function borderedExample() {
+  return {
+    red: framedScan(4, -3, 1.11, .045, 10, 7, 1),
+    green: framedScan(0, 0, 1, 0, 8, 6, 3),
+    blue: framedScan(-3, 2, .86, .07, 12, 8, 5),
+  };
 }

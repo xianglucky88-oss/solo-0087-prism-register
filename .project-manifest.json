@@ -181,6 +181,80 @@
         "report",
         "exports"
       ]
+    },
+    {
+      "id": "framed",
+      "name": "黑框与齿孔剔除",
+      "entry": "ui/app.js",
+      "steps": [
+        "载入带黑框/齿孔的扫描样片",
+        "分别圈出三片内部有效区后自动配准"
+      ],
+      "success": "框带校准块不可靠，圈选后恢复正确位移",
+      "failure": "黑边主导的块不参与共识",
+      "verification": "npm run demo -- framed",
+      "module_ids": [
+        "roi",
+        "target",
+        "patch-match",
+        "register"
+      ]
+    },
+    {
+      "id": "occluded",
+      "name": "局部遮挡退出",
+      "entry": "ui/app.js",
+      "steps": [
+        "把移动片有效区圈到只剩少量可比纹理",
+        "遮挡块退出投票，通道不形成单块共识"
+      ],
+      "success": "只剩少量可比纹理的块标记遮挡退出",
+      "failure": "单块不能成为全片位移依据",
+      "verification": "npm run demo -- occluded",
+      "module_ids": [
+        "roi",
+        "patch-read",
+        "patch-match",
+        "consensus",
+        "register"
+      ]
+    },
+    {
+      "id": "roiBlank",
+      "name": "有效区不足提示",
+      "entry": "ui/app.js",
+      "steps": [
+        "圈出容不下校准块的绿片有效区",
+        "配准中止并提示放大有效区或调小半径"
+      ],
+      "success": "配准中止并提示放大有效区",
+      "failure": "越界坐标夹取，过小有效区被拒绝",
+      "verification": "npm run demo -- roiBlank",
+      "module_ids": [
+        "roi",
+        "patch-grid",
+        "sample-roi",
+        "register"
+      ]
+    },
+    {
+      "id": "roiCompose",
+      "name": "有效区画幅与点查",
+      "entry": "ui/app.js",
+      "steps": [
+        "收窄移动片有效区后应用位移合成",
+        "公共画幅取三片有效区交集，区外保持透明"
+      ],
+      "success": "公共画幅为三片有效区交集，区外透明",
+      "failure": "点查在任一片有效区外返回空",
+      "verification": "npm run demo -- roiCompose",
+      "module_ids": [
+        "roi",
+        "sample-roi",
+        "color-point",
+        "common-area",
+        "compose"
+      ]
     }
   ],
   "modules": [
@@ -235,6 +309,14 @@
     {
       "id": "plate",
       "path": "domain/plate.js"
+    },
+    {
+      "id": "roi",
+      "path": "domain/roi.js"
+    },
+    {
+      "id": "sample-roi",
+      "path": "domain/sample-roi.js"
     },
     {
       "id": "preview-plate",
@@ -303,12 +385,17 @@
     {
       "id": "plate-previews",
       "path": "ui/plate-previews.js"
+    },
+    {
+      "id": "roi-picker",
+      "path": "ui/roi-picker.js"
     }
   ],
   "complexity": {
     "mechanisms": [
       "三片导入",
       "灰值读取",
+      "有效区圈选",
       "校准块信息量",
       "红片自动平移",
       "蓝片自动平移",
@@ -316,7 +403,11 @@
       "分数坐标读取",
       "裁到共同画幅",
       "保留原始画幅",
-      "分析与参数导出"
+      "分析与参数导出",
+      "黑框与齿孔剔除",
+      "局部遮挡退出",
+      "有效区不足提示",
+      "有效区画幅与点查"
     ]
   }
 }
